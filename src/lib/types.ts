@@ -1,6 +1,7 @@
 export const URL = import.meta.env.VITE_URL ?? "/v1/api";
 
 export const AUTH_ME = `${URL}/auth/me`;
+export const REFRESH_TOKEN = `${URL}/token`;
 export const LOGIN = `${URL}/auth/login`;
 export const REGISTER = `${URL}/auth`;
 export const LOGOUT = `${URL}/auth/current`;
@@ -10,6 +11,7 @@ export const AUTH_DELETE_ACCOUNT = `${URL}/auth/delete_account`;
 export const AUTH_USERS = `${URL}/auth`;
 export const WARGA = `${URL}/warga`;
 export const BALITA = `${URL}/balita`;
+export const PRASEKOLAH = `${URL}/prasekolah`;
 
 /* -------------------------------------------------------------------------- */
 /*                                   Auth                                     */
@@ -29,6 +31,11 @@ export type AuthUserResponse = {
 };
 
 export type SignOutResponse = {
+  data: string;
+  status_code: number;
+};
+
+export type RefreshTokenResponse = {
   data: string;
   status_code: number;
 };
@@ -203,6 +210,51 @@ export function balitaUrl(params: BalitaQuery = {}): string {
   search.set("page", String(params.page ?? 1));
   search.set("take", String(params.take ?? 10));
   return `${BALITA}?${search.toString()}`;
+}
+
+export type PeriksaPraSekolah = {
+  id: string;
+  warga_id: string;
+  tanggal_survey: string;
+  periode_survey?: string | null;
+  tipe_kunjungan?: TipeKunjungan | string | null;
+  /** Backend uses `lika` for LIKA. */
+  lika?: number | string | null;
+  berat_badan?: number | string | null;
+  tinggi_badan?: number | string | null;
+  lingkar_perut?: number | string | null;
+  nilai_imt?: number | string | null;
+  keterangan_imt?: string | null;
+  warga?: WargaRingkas | null;
+};
+
+export type CreatePeriksaPraSekolahRequest = {
+  tanggal_survey: string;
+  periode_survey: string;
+  tipe_kunjungan: TipeKunjungan;
+  berat_badan: number;
+  tinggi_badan: number;
+  lika?: number;
+  lingkar_perut?: number;
+};
+
+export type PraSekolahQuery = {
+  q?: string;
+  tipe?: TipeKunjungan;
+  page?: number;
+  take?: number;
+};
+
+export type PraSekolahListResponse = ListResponse<PeriksaPraSekolah>;
+
+export function prasekolahUrl(params: PraSekolahQuery = {}): string {
+  const search = new URLSearchParams();
+  const q = params.q?.trim();
+  if (q) search.set("q", q);
+  if (params.tipe) search.set("tipe", params.tipe);
+  search.set("page", String(params.page ?? 1));
+  search.set("take", String(params.take ?? 10));
+  return `${PRASEKOLAH}?${search.toString()}`;
 }
 
 export function wargaCountUrl(kategori: KategoriWarga): string {

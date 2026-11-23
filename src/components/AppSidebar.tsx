@@ -15,6 +15,7 @@ import {
   IconDashboard,
   IconHeartbeat,
   IconReportAnalytics,
+  IconSchool,
   IconStethoscope,
   IconUsersGroup,
 } from "@tabler/icons-react";
@@ -35,6 +36,11 @@ const data = {
       title: "Pemeriksaan Balita",
       url: "/balita",
       icon: IconStethoscope,
+    },
+    {
+      title: "Pemeriksaan Pra Sekolah",
+      url: "/prasekolah",
+      icon: IconSchool,
     },
     {
       title: "Laporan",

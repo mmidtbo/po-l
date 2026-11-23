@@ -1,7 +1,5 @@
 import * as React from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { toast } from "sonner";
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -63,15 +61,12 @@ import {
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/posyandu/page-header";
 import { ScreeningForm } from "@/components/posyandu/screening-form";
-import { apiSafe } from "@/lib/api/axios";
+import { useBalita } from "@/hooks/useBalita";
 import { normalizeTipeKunjungan } from "@/lib/screening";
 import {
-  BALITA,
   TIPE_KUNJUNGAN_OPTIONS,
-  balitaUrl,
   formatDate,
   formatNumber,
-  type ListResponse,
   type PeriksaBalita,
   type TipeKunjungan,
 } from "@/lib/types";
@@ -108,8 +103,8 @@ function Measurement({
 }
 
 export function BalitaPage() {
-  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
+
   const [initialNik] = React.useState(() => searchParams.get("nik") ?? "");
 
   const [showForm, setShowForm] = React.useState(Boolean(initialNik));
@@ -119,72 +114,60 @@ export function BalitaPage() {
   );
   const [from, setFrom] = React.useState("");
   const [to, setTo] = React.useState("");
+
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
   const [deleteTarget, setDeleteTarget] = React.useState<PeriksaBalita | null>(
     null,
   );
 
+  const { screenings, records, total, totalPages, remove, invalidateBalita } =
+    useBalita({ search, typeFilter, from, to, page, pageSize });
+
+  // Read NIK once; clear it from the URL after the form takes over.
   React.useEffect(() => {
     if (initialNik) setSearchParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Reset to page 1 when filters change.
   React.useEffect(() => {
     setPage(1);
   }, [search, typeFilter, from, to, pageSize]);
 
-  const screenings = useQuery({
-    queryKey: [
-      "balita",
-      "list",
-      { search, typeFilter, from, to, page, pageSize },
-    ],
-    queryFn: async () => {
-      const response = await apiSafe.get<ListResponse<PeriksaBalita>>(
-        balitaUrl({
-          q: search,
-          tipe: typeFilter === "all" ? undefined : typeFilter,
-          from: from || undefined,
-          to: to || undefined,
-          page,
-          take: pageSize,
-        }),
-      );
-      if (response.error || !response.data) {
-        throw new Error(response.error ?? "Gagal memuat data.");
-      }
-      return response.data;
-    },
-  });
-
-  const records = screenings.data?.data ?? [];
-  const meta = screenings.data?.meta;
-  const totalPages = Math.max(1, meta?.total_pages ?? 1);
-  const total = meta?.total ?? 0;
-
+  // Keep page in range when data shrinks.
   React.useEffect(() => {
     if (page > totalPages) setPage(totalPages);
   }, [page, totalPages]);
 
-  const remove = useMutation({
-    mutationFn: async (record: PeriksaBalita) => {
-      const response = await apiSafe.delete(
-        `${BALITA}/screening/${encodeURIComponent(record.id)}`,
-      );
-      if (response.error) throw new Error(response.error);
-      return record;
-    },
-    onSuccess: () => {
-      toast.success("Data pemeriksaan berhasil dihapus.");
-      setDeleteTarget(null);
-      queryClient.invalidateQueries({ queryKey: ["balita"] });
-    },
-    onError: (error: Error) => {
-      toast.error(error.message);
-      setDeleteTarget(null);
-    },
-  });
+  const handleToggleForm = () => setShowForm((prev) => !prev);
+  const handleCloseForm = () => setShowForm(false);
+  const handleOpenForm = () => setShowForm(true);
+
+  const handleSaved = () => {
+    setShowForm(false);
+    invalidateBalita();
+  };
+
+  const handleDelete = () => {
+    if (!deleteTarget) return;
+
+    remove.mutate(deleteTarget, {
+      onSettled: () => setDeleteTarget(null),
+    });
+  };
+
+  const handleCloseDelete = () => setDeleteTarget(null);
+
+  const handleDeleteDialogOpenChange = (open: boolean) => {
+    if (!open && !remove.isPending) handleCloseDelete();
+  };
+
+  const handleRetry = () => screenings.refetch();
+
+  const handlePrevPage = () => setPage((prev) => Math.max(1, prev - 1));
+  const handleNextPage = () =>
+    setPage((prev) => Math.min(totalPages, prev + 1));
 
   return (
     <div className="space-y-6">
@@ -194,7 +177,7 @@ export function BalitaPage() {
         actions={
           <Button
             variant={showForm ? "outline" : "default"}
-            onClick={() => setShowForm((prev) => !prev)}
+            onClick={handleToggleForm}
           >
             <IconClipboardPlus />
             {showForm ? "Tutup Formulir" : "Tambah Pemeriksaan"}
@@ -213,11 +196,8 @@ export function BalitaPage() {
           <CardContent>
             <ScreeningForm
               initialNik={initialNik}
-              onCancel={() => setShowForm(false)}
-              onSaved={() => {
-                setShowForm(false);
-                queryClient.invalidateQueries({ queryKey: ["balita"] });
-              }}
+              onCancel={handleCloseForm}
+              onSaved={handleSaved}
             />
           </CardContent>
         </Card>
@@ -314,11 +294,7 @@ export function BalitaPage() {
               <p className="text-sm text-muted-foreground">
                 Gagal memuat data pemeriksaan.
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => screenings.refetch()}
-              >
+              <Button variant="outline" size="sm" onClick={handleRetry}>
                 Coba lagi
               </Button>
             </div>
@@ -341,7 +317,7 @@ export function BalitaPage() {
               </EmptyHeader>
               {total === 0 && (
                 <EmptyContent>
-                  <Button size="sm" onClick={() => setShowForm(true)}>
+                  <Button size="sm" onClick={handleOpenForm}>
                     <IconClipboardPlus />
                     Tambah pemeriksaan
                   </Button>
@@ -429,7 +405,7 @@ export function BalitaPage() {
               <Button
                 variant="outline"
                 size="icon-sm"
-                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                onClick={handlePrevPage}
                 disabled={page <= 1}
               >
                 <IconChevronLeft />
@@ -438,9 +414,7 @@ export function BalitaPage() {
               <Button
                 variant="outline"
                 size="icon-sm"
-                onClick={() =>
-                  setPage((prev) => Math.min(totalPages, prev + 1))
-                }
+                onClick={handleNextPage}
                 disabled={page >= totalPages}
               >
                 <IconChevronRight />
@@ -457,9 +431,7 @@ export function BalitaPage() {
 
       <AlertDialog
         open={!!deleteTarget}
-        onOpenChange={(open) => {
-          if (!open && !remove.isPending) setDeleteTarget(null);
-        }}
+        onOpenChange={handleDeleteDialogOpenChange}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -480,9 +452,7 @@ export function BalitaPage() {
             <AlertDialogAction
               variant="destructive"
               disabled={remove.isPending}
-              onClick={() => {
-                if (deleteTarget) remove.mutate(deleteTarget);
-              }}
+              onClick={handleDelete}
             >
               {remove.isPending ? "Menghapus..." : "Ya, hapus"}
             </AlertDialogAction>

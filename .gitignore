@@ -16,3 +16,4 @@ dist-ssr
 .env
 backend/
 src/unused/legacy/
+CODE_ORGANIZATION.md

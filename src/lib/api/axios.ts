@@ -1,6 +1,10 @@
-import axios, { type AxiosResponse } from "axios";
+import axios, {
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from "axios";
 import { toast } from "sonner";
 import { queryClient } from "../queryClient";
+import { REFRESH_TOKEN, type RefreshTokenResponse } from "../types";
 
 export type ApiResult<T> =
   { data: T; error: null } | { data: null; error: string };
@@ -13,14 +17,52 @@ const api = axios.create({
   withCredentials: true,
 });
 
-function isAuthEndpoint(url: string | undefined): boolean {
-  if (!url) return false;
-  return (
-    url.includes("/auth/login") ||
-    url.includes("/auth/me") ||
-    url.includes("/auth/current") ||
-    url.endsWith("/auth")
-  );
+function isRefreshEndpoint(url: string | undefined): boolean {
+  return !!url && url.includes("/token");
+}
+
+function isLoginEndpoint(url: string | undefined): boolean {
+  return !!url && url.includes("/auth/login");
+}
+
+function isAuthCheck(url: string | undefined): boolean {
+  return !!url && url.includes("/auth/me");
+}
+
+let refreshPromise: Promise<boolean> | null = null;
+
+// Share one refresh across simultaneous 401s to avoid rotating the cookie twice.
+function refreshSession(): Promise<boolean> {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .get<RefreshTokenResponse>(REFRESH_TOKEN, {
+        withCredentials: true,
+        timeout: 15000,
+      })
+      .then(() => true)
+      .catch(() => false)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+}
+
+function handleSessionExpired(url: string | undefined): void {
+  const wasAuthenticated = queryClient.getQueryData(["auth_user"]) !== null;
+  queryClient.setQueryData(["auth_user"], null);
+
+  // Auth checks fail silently on a fresh visit; the router sends users to /login.
+  if (
+    !wasAuthenticated ||
+    window.location.pathname === "/login" ||
+    isAuthCheck(url)
+  )
+    return;
+
+  toast.error("Sesi Anda telah berakhir. Silakan login kembali.");
+  window.location.assign("/login");
 }
 
 function extractErrorMessage(error: any): string {
@@ -47,12 +89,28 @@ function extractErrorMessage(error: any): string {
 
 api.interceptors.response.use(
   (response) => response,
+
   async (error) => {
-    if (error.response?.status === 401 && !isAuthEndpoint(error.config?.url)) {
-      queryClient.setQueryData(["auth_user"], null);
-      if (window.location.pathname !== "/login") {
-        toast.error("Sesi Anda telah berakhir. Silakan login kembali.");
-        window.location.assign("/login");
+    const config = error.config as
+      (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
+
+    const url = config?.url;
+
+    if (error.response?.status === 401 && config) {
+      if (config._retry) {
+        handleSessionExpired(url);
+        return Promise.reject(new Error(extractErrorMessage(error)));
+      }
+
+      if (!isRefreshEndpoint(url) && !isLoginEndpoint(url)) {
+        const refreshed = await refreshSession();
+
+        if (refreshed) {
+          config._retry = true;
+          return api(config);
+        }
+
+        handleSessionExpired(url);
       }
     }
 
