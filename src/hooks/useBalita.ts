@@ -12,8 +12,6 @@ import {
 export type BalitaFilters = {
   search: string;
   typeFilter: "all" | TipeKunjungan;
-  from: string;
-  to: string;
   page: number;
   pageSize: number;
 };
@@ -22,25 +20,31 @@ export type BalitaFilters = {
 export function useBalita(filters: BalitaFilters) {
   const queryClient = useQueryClient();
 
-  const { search, typeFilter, from, to, page, pageSize } = filters;
+  const { search, typeFilter, page, pageSize } = filters;
 
   const screenings = useQuery({
-    queryKey: [
-      "balita",
-      "list",
-      { search, typeFilter, from, to, page, pageSize },
-    ],
+    queryKey: ["balita", "list", { search, typeFilter, page, pageSize }],
     queryFn: async () => {
       const response = await apiSafe.get<ListResponse<PeriksaBalita>>(
         balitaUrl({
           q: search,
           tipe: typeFilter === "all" ? undefined : typeFilter,
-          from: from || undefined,
-          to: to || undefined,
           page,
           take: pageSize,
         }),
       );
+
+      // Backend returns 404 when the filtered list is empty.
+      if (
+        response.error &&
+        /masih kosong|tidak ditemukan/i.test(response.error)
+      ) {
+        return {
+          data: [],
+          meta: { page, take: pageSize, total: 0, total_pages: 1 },
+          status_code: 200,
+        };
+      }
 
       if (response.error || !response.data) {
         throw new Error(response.error ?? "Gagal memuat data.");

@@ -193,8 +193,6 @@ export type CreatePeriksaBalitaRequest = {
 export type BalitaQuery = {
   q?: string;
   tipe?: TipeKunjungan;
-  from?: string;
-  to?: string;
   page?: number;
   take?: number;
 };
@@ -205,8 +203,6 @@ export function balitaUrl(params: BalitaQuery = {}): string {
   const q = params.q?.trim();
   if (q) search.set("q", q);
   if (params.tipe) search.set("tipe", params.tipe);
-  if (params.from) search.set("from", params.from);
-  if (params.to) search.set("to", params.to);
   search.set("page", String(params.page ?? 1));
   search.set("take", String(params.take ?? 10));
   return `${BALITA}?${search.toString()}`;

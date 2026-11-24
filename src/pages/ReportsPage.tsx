@@ -1,4 +1,3 @@
-import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   IconHomeHeart,
@@ -7,13 +6,6 @@ import {
   IconUsersGroup,
 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/posyandu/page-header";
 import { StatCards, type StatCardData } from "@/components/posyandu/stat-cards";
@@ -29,45 +21,17 @@ import {
   type Warga,
 } from "@/lib/types";
 
-const PERIODS = [
-  { value: "30", label: "30 hari terakhir" },
-  { value: "90", label: "90 hari terakhir" },
-  { value: "365", label: "1 tahun terakhir" },
-  { value: "all", label: "Semua waktu" },
-];
-
-function localDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function periodRange(period: string) {
-  if (period === "all") return { from: undefined, to: undefined };
-  const to = new Date();
-  to.setHours(23, 59, 59, 999);
-  const from = new Date();
-  from.setHours(0, 0, 0, 0);
-  from.setDate(from.getDate() - (Number(period) - 1));
-  return { from: localDate(from), to: localDate(to) };
-}
-
 export function ReportsPage() {
-  const [period, setPeriod] = React.useState("90");
-  const { from, to } = React.useMemo(() => periodRange(period), [period]);
-
   const total = useQuery({
-    queryKey: ["reports", "total", period],
-    queryFn: () =>
-      fetchCount<PeriksaBalita>(balitaUrl({ from, to, take: 1 })),
+    queryKey: ["reports", "total"],
+    queryFn: () => fetchCount<PeriksaBalita>(balitaUrl({ take: 1 })),
   });
 
   const homeVisits = useQuery({
-    queryKey: ["reports", "home", period],
+    queryKey: ["reports", "home"],
     queryFn: () =>
       fetchCount<PeriksaBalita>(
-        balitaUrl({ from, to, tipe: "Kunjungan_Rumah", take: 1 }),
+        balitaUrl({ tipe: "Kunjungan_Rumah", take: 1 }),
       ),
   });
 
@@ -87,8 +51,8 @@ export function ReportsPage() {
     {
       title: "Total Pemeriksaan",
       value: totalValue,
-      hint: PERIODS.find((item) => item.value === period)?.label ?? "",
-      description: "Seluruh screening pada periode terpilih",
+      hint: "Seluruh screening yang tercatat",
+      description: "Diambil langsung dari backend",
       icon: IconReportAnalytics,
       tone: "primary",
     },
@@ -104,7 +68,7 @@ export function ReportsPage() {
       title: "Kunjungan Rumah",
       value: homeValue,
       hint: "Pelayanan langsung ke rumah warga",
-      description: "Pada periode terpilih",
+      description: "Dari total seluruh pemeriksaan",
       icon: IconHomeHeart,
       tone: "amber",
     },
@@ -169,24 +133,10 @@ export function ReportsPage() {
         title="Laporan"
         description="Rekap pemeriksaan balita dan jangkauan kunjungan rumah."
         actions={
-          <>
-            <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger className="w-44">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PERIODS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button variant="outline" onClick={() => window.print()}>
-              <IconPrinter />
-              Cetak
-            </Button>
-          </>
+          <Button variant="outline" onClick={() => window.print()}>
+            <IconPrinter />
+            Cetak
+          </Button>
         }
       />
 
@@ -197,8 +147,7 @@ export function ReportsPage() {
       </div>
 
       <div className="mx-4 text-xs text-muted-foreground lg:mx-6">
-        Seluruh angka dihitung dari endpoint backend sesuai periode yang
-        dipilih.
+        Seluruh angka dihitung dari endpoint backend.
       </div>
     </div>
   );

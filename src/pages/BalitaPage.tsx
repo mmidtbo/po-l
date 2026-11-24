@@ -76,12 +76,17 @@ const PAGE_SIZES = [5, 10, 20];
 function Measurement({
   bb,
   pb,
+  lika,
   lila,
 }: {
   bb: PeriksaBalita["bb_terkini"];
   pb: PeriksaBalita["pb_terkini"];
+  lika: PeriksaBalita["lika"];
   lila: PeriksaBalita["lila"];
 }) {
+  const likaValue = formatNumber(lika);
+  const lilaValue = formatNumber(lila);
+
   return (
     <div className="space-y-0.5 text-sm tabular-nums">
       <div>
@@ -92,10 +97,16 @@ function Measurement({
         <span className="text-muted-foreground">PB </span>
         {formatNumber(pb)} cm
       </div>
-      {formatNumber(lila) !== "-" && (
+      {likaValue !== "-" && (
+        <div>
+          <span className="text-muted-foreground">LIKA </span>
+          {likaValue} cm
+        </div>
+      )}
+      {lilaValue !== "-" && (
         <div>
           <span className="text-muted-foreground">LILA </span>
-          {formatNumber(lila)} cm
+          {lilaValue} cm
         </div>
       )}
     </div>
@@ -112,8 +123,6 @@ export function BalitaPage() {
   const [typeFilter, setTypeFilter] = React.useState<"all" | TipeKunjungan>(
     "all",
   );
-  const [from, setFrom] = React.useState("");
-  const [to, setTo] = React.useState("");
 
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
@@ -122,7 +131,7 @@ export function BalitaPage() {
   );
 
   const { screenings, records, total, totalPages, remove, invalidateBalita } =
-    useBalita({ search, typeFilter, from, to, page, pageSize });
+    useBalita({ search, typeFilter, page, pageSize });
 
   // Read NIK once; clear it from the URL after the form takes over.
   React.useEffect(() => {
@@ -133,7 +142,7 @@ export function BalitaPage() {
   // Reset to page 1 when filters change.
   React.useEffect(() => {
     setPage(1);
-  }, [search, typeFilter, from, to, pageSize]);
+  }, [search, typeFilter, pageSize]);
 
   // Keep page in range when data shrinks.
   React.useEffect(() => {
@@ -204,13 +213,13 @@ export function BalitaPage() {
       )}
 
       <Card className="mx-4 lg:mx-6">
-        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="relative lg:col-span-2">
             <IconSearch className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari nama, NIK, atau periode survey..."
+              placeholder="Cari nama atau NIK balita..."
               className="pl-9"
             />
           </div>
@@ -233,21 +242,6 @@ export function BalitaPage() {
               ))}
             </SelectContent>
           </Select>
-
-          <Input
-            type="date"
-            aria-label="Dari tanggal"
-            value={from}
-            max={to || undefined}
-            onChange={(event) => setFrom(event.target.value)}
-          />
-          <Input
-            type="date"
-            aria-label="Sampai tanggal"
-            value={to}
-            min={from || undefined}
-            onChange={(event) => setTo(event.target.value)}
-          />
         </CardContent>
       </Card>
 
@@ -364,6 +358,7 @@ export function BalitaPage() {
                         <Measurement
                           bb={record.bb_terkini}
                           pb={record.pb_terkini}
+                          lika={record.lika}
                           lila={record.lila}
                         />
                       </TableCell>

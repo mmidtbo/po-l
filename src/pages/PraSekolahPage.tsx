@@ -291,17 +291,25 @@ export function PraSekolahPage() {
                 <EmptyMedia variant="icon">
                   <IconStethoscope />
                 </EmptyMedia>
-                <EmptyTitle>Belum ada pemeriksaan</EmptyTitle>
+                <EmptyTitle>
+                  {total === 0
+                    ? "Belum ada pemeriksaan"
+                    : "Tidak ada hasil yang cocok"}
+                </EmptyTitle>
                 <EmptyDescription>
-                  Mulai dengan mencatat pemeriksaan pra sekolah pertama.
+                  {total === 0
+                    ? "Mulai dengan mencatat pemeriksaan pra sekolah pertama."
+                    : "Ubah kata kunci atau filter untuk melihat data lain."}
                 </EmptyDescription>
               </EmptyHeader>
-              <EmptyContent>
-                <Button size="sm" onClick={handleOpenForm}>
-                  <IconClipboardPlus />
-                  Tambah pemeriksaan
-                </Button>
-              </EmptyContent>
+              {total === 0 && (
+                <EmptyContent>
+                  <Button size="sm" onClick={handleOpenForm}>
+                    <IconClipboardPlus />
+                    Tambah pemeriksaan
+                  </Button>
+                </EmptyContent>
+              )}
             </Empty>
           ) : (
             <div className="overflow-x-auto rounded-lg border">

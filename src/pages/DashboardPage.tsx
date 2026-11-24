@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  IconCalendarEvent,
   IconHomeHeart,
   IconStethoscope,
   IconUsersGroup,
@@ -22,30 +21,12 @@ import {
   type Warga,
 } from "@/lib/types";
 
-function localDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 export function DashboardPage() {
   const { user } = useAuth();
 
   const total = useQuery({
     queryKey: ["balita", "count", "all"],
     queryFn: () => fetchCount<PeriksaBalita>(balitaUrl({ take: 1 })),
-  });
-
-  const thisMonth = useQuery({
-    queryKey: ["balita", "count", "month"],
-    queryFn: () => {
-      const now = new Date();
-      const from = new Date(now.getFullYear(), now.getMonth(), 1);
-      return fetchCount<PeriksaBalita>(
-        balitaUrl({ from: localDate(from), to: localDate(now), take: 1 }),
-      );
-    },
   });
 
   const homeVisits = useQuery({
@@ -76,13 +57,11 @@ export function DashboardPage() {
 
   const isPending =
     total.isPending ||
-    thisMonth.isPending ||
     homeVisits.isPending ||
     balitaTerdata.isPending ||
     recent.isPending;
   const isError =
     total.isError ||
-    thisMonth.isError ||
     homeVisits.isError ||
     balitaTerdata.isError ||
     recent.isError;
@@ -103,14 +82,6 @@ export function DashboardPage() {
       description: "Berdasarkan data warga",
       icon: IconUsersGroup,
       tone: "emerald",
-    },
-    {
-      title: "Pemeriksaan Bulan Ini",
-      value: thisMonth.data ?? 0,
-      hint: "Kegiatan posyandu bulan berjalan",
-      description: "Dihitung backend dari tanggal survey",
-      icon: IconCalendarEvent,
-      tone: "amber",
     },
     {
       title: "Kunjungan Rumah",
@@ -147,8 +118,8 @@ export function DashboardPage() {
           title="Dashboard"
           description="Ringkasan pelayanan dan pemeriksaan balita."
         />
-        <div className="grid grid-cols-1 gap-4 px-4 lg:grid-cols-4 lg:px-6">
-          {Array.from({ length: 4 }).map((_, index) => (
+        <div className="grid grid-cols-1 gap-4 px-4 lg:grid-cols-3 lg:px-6">
+          {Array.from({ length: 3 }).map((_, index) => (
             <Skeleton key={index} className="h-36 rounded-xl" />
           ))}
         </div>
@@ -170,7 +141,6 @@ export function DashboardPage() {
           size="sm"
           onClick={() => {
             void total.refetch();
-            void thisMonth.refetch();
             void homeVisits.refetch();
             void balitaTerdata.refetch();
             void recent.refetch();
