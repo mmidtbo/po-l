@@ -31,6 +31,7 @@ type FormState = {
   tipe_kunjungan: TipeKunjungan;
   bb_terkini: string;
   pb_terkini: string;
+  lika: string;
   lila: string;
 };
 
@@ -46,6 +47,7 @@ function makeInitialState(initialNik = ""): FormState {
     tipe_kunjungan: "Datang_Langsung",
     bb_terkini: "",
     pb_terkini: "",
+    lika: "",
     lila: "",
   };
 }
@@ -147,6 +149,7 @@ export function ScreeningForm({
       tipe_kunjungan: form.tipe_kunjungan,
       bb_terkini: form.bb_terkini ? Number(form.bb_terkini) : undefined,
       pb_terkini: form.pb_terkini ? Number(form.pb_terkini) : undefined,
+      lika: form.lika ? Number(form.lika) : undefined,
       lila: form.lila ? Number(form.lila) : undefined,
     };
 
@@ -267,7 +270,7 @@ export function ScreeningForm({
             Isi hasil penimbangan dan pengukuran pada kunjungan ini.
           </p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
             <Label htmlFor="bb_terkini">Berat badan (kg)</Label>
             <Input
@@ -293,7 +296,19 @@ export function ScreeningForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="lila">Lingkar lengan (cm)</Label>
+            <Label htmlFor="lika">LIKA (cm)</Label>
+            <Input
+              id="lika"
+              type="number"
+              min={0}
+              step="0.1"
+              value={form.lika}
+              onChange={(e) => setField("lika", e.target.value)}
+              placeholder="0.0"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="lila">LILA (cm)</Label>
             <Input
               id="lila"
               type="number"

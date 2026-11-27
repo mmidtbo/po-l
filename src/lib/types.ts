@@ -12,6 +12,7 @@ export const AUTH_USERS = `${URL}/auth`;
 export const WARGA = `${URL}/warga`;
 export const BALITA = `${URL}/balita`;
 export const PRASEKOLAH = `${URL}/prasekolah`;
+export const DEWASA = `${URL}/dewasa`;
 
 /* -------------------------------------------------------------------------- */
 /*                                   Auth                                     */
@@ -170,13 +171,14 @@ export type PeriksaBalita = {
   pb_terkini?: number | string | null;
   lika?: number | string | null;
   lila?: number | string | null;
-  /** KATEGORI/LABEL dihitung backend; sengaja tidak dipakai frontend dulu. */
   kategori_pb_u?: string | null;
   label_pb_u?: string | null;
   kategori_bb_u?: string | null;
   label_bb_u?: string | null;
   kategori_bb_tb?: string | null;
   label_bb_tb?: string | null;
+  /** Shown only when the backend includes it in the list response. */
+  kategori_lika?: string | null;
   kategori_lila?: string | null;
   warga?: WargaRingkas | null;
 };
@@ -187,6 +189,7 @@ export type CreatePeriksaBalitaRequest = {
   tipe_kunjungan?: TipeKunjungan;
   bb_terkini?: number;
   pb_terkini?: number;
+  lika?: number;
   lila?: number;
 };
 
@@ -216,6 +219,8 @@ export type PeriksaPraSekolah = {
   tipe_kunjungan?: TipeKunjungan | string | null;
   /** Backend uses `lika` for LIKA. */
   lika?: number | string | null;
+  /** Shown only when the backend includes it in the list response. */
+  kategori_lika?: string | null;
   berat_badan?: number | string | null;
   tinggi_badan?: number | string | null;
   lingkar_perut?: number | string | null;
@@ -251,6 +256,55 @@ export function prasekolahUrl(params: PraSekolahQuery = {}): string {
   search.set("page", String(params.page ?? 1));
   search.set("take", String(params.take ?? 10));
   return `${PRASEKOLAH}?${search.toString()}`;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                             Pemeriksaan Dewasa                             */
+/* -------------------------------------------------------------------------- */
+
+export type PeriksaDewasa = {
+  id: string;
+  warga_id: string;
+  tanggal_survey: string;
+  periode_survey?: string | null;
+  tipe_kunjungan?: TipeKunjungan | string | null;
+  berat_badan?: number | string | null;
+  tinggi_badan?: number | string | null;
+  lila?: number | string | null;
+  kategori_lila?: string | null;
+  lingkar_perut?: number | string | null;
+  nilai_imt?: number | string | null;
+  keterangan_imt?: string | null;
+  warga?: WargaRingkas | null;
+};
+
+export type CreatePeriksaDewasaRequest = {
+  tanggal_survey: string;
+  periode_survey: string;
+  tipe_kunjungan: TipeKunjungan;
+  berat_badan: number;
+  tinggi_badan: number;
+  lila?: number;
+  lingkar_perut?: number;
+};
+
+export type DewasaQuery = {
+  q?: string;
+  tipe?: TipeKunjungan;
+  page?: number;
+  take?: number;
+};
+
+export type DewasaListResponse = ListResponse<PeriksaDewasa>;
+
+export function dewasaUrl(params: DewasaQuery = {}): string {
+  const search = new URLSearchParams();
+  const q = params.q?.trim();
+  if (q) search.set("q", q);
+  if (params.tipe) search.set("tipe", params.tipe);
+  search.set("page", String(params.page ?? 1));
+  search.set("take", String(params.take ?? 10));
+  return `${DEWASA}?${search.toString()}`;
 }
 
 export function wargaCountUrl(kategori: KategoriWarga): string {

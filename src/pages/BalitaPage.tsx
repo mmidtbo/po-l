@@ -78,11 +78,15 @@ function Measurement({
   pb,
   lika,
   lila,
+  kategoriLika,
+  kategoriLila,
 }: {
   bb: PeriksaBalita["bb_terkini"];
   pb: PeriksaBalita["pb_terkini"];
   lika: PeriksaBalita["lika"];
   lila: PeriksaBalita["lila"];
+  kategoriLika: PeriksaBalita["kategori_lika"];
+  kategoriLila: PeriksaBalita["kategori_lila"];
 }) {
   const likaValue = formatNumber(lika);
   const lilaValue = formatNumber(lila);
@@ -101,12 +105,24 @@ function Measurement({
         <div>
           <span className="text-muted-foreground">LIKA </span>
           {likaValue} cm
+          {kategoriLika && (
+            <span className="text-xs text-muted-foreground">
+              {" "}
+              ({kategoriLika})
+            </span>
+          )}
         </div>
       )}
       {lilaValue !== "-" && (
         <div>
           <span className="text-muted-foreground">LILA </span>
           {lilaValue} cm
+          {kategoriLila && (
+            <span className="text-xs text-muted-foreground">
+              {" "}
+              ({kategoriLila})
+            </span>
+          )}
         </div>
       )}
     </div>
@@ -360,6 +376,8 @@ export function BalitaPage() {
                           pb={record.pb_terkini}
                           lika={record.lika}
                           lila={record.lila}
+                          kategoriLika={record.kategori_lika}
+                          kategoriLila={record.kategori_lila}
                         />
                       </TableCell>
                       <TableCell className="align-top text-sm text-muted-foreground">

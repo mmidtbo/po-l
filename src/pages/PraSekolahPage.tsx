@@ -77,11 +77,13 @@ function Measurement({
   berat,
   tinggi,
   lika,
+  kategoriLika,
   lingkarPerut,
 }: {
   berat: PeriksaPraSekolah["berat_badan"];
   tinggi: PeriksaPraSekolah["tinggi_badan"];
   lika: PeriksaPraSekolah["lika"];
+  kategoriLika: PeriksaPraSekolah["kategori_lika"];
   lingkarPerut: PeriksaPraSekolah["lingkar_perut"];
 }) {
   const likaValue = formatNumber(lika);
@@ -100,6 +102,12 @@ function Measurement({
       <div>
         <span className="text-muted-foreground">LIKA </span>
         {likaValue === "-" ? likaValue : `${likaValue} cm`}
+        {kategoriLika && (
+          <span className="text-xs text-muted-foreground">
+            {" "}
+            ({kategoriLika})
+          </span>
+        )}
       </div>
       <div>
         <span className="text-muted-foreground">Lingkar perut </span>
@@ -346,6 +354,7 @@ export function PraSekolahPage() {
                           berat={record.berat_badan}
                           tinggi={record.tinggi_badan}
                           lika={record.lika}
+                          kategoriLika={record.kategori_lika}
                           lingkarPerut={record.lingkar_perut}
                         />
                       </TableCell>
