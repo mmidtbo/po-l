@@ -13,6 +13,7 @@ export const WARGA = `${URL}/warga`;
 export const BALITA = `${URL}/balita`;
 export const PRASEKOLAH = `${URL}/prasekolah`;
 export const DEWASA = `${URL}/dewasa`;
+export const REMAJA = `${URL}/remaja`;
 
 /* -------------------------------------------------------------------------- */
 /*                                   Auth                                     */
@@ -305,6 +306,55 @@ export function dewasaUrl(params: DewasaQuery = {}): string {
   search.set("page", String(params.page ?? 1));
   search.set("take", String(params.take ?? 10));
   return `${DEWASA}?${search.toString()}`;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                             Pemeriksaan Remaja                             */
+/* -------------------------------------------------------------------------- */
+
+export type PeriksaRemaja = {
+  id: string;
+  warga_id: string;
+  tanggal_survey: string;
+  periode_survey?: string | null;
+  tipe_kunjungan?: TipeKunjungan | string | null;
+  berat_badan?: number | string | null;
+  tinggi_badan?: number | string | null;
+  lila?: number | string | null;
+  kategori_lila?: string | null;
+  lingkar_perut?: number | string | null;
+  nilai_imt?: number | string | null;
+  keterangan_imt?: string | null;
+  warga?: WargaRingkas | null;
+};
+
+export type CreatePeriksaRemajaRequest = {
+  tanggal_survey: string;
+  periode_survey: string;
+  tipe_kunjungan: TipeKunjungan;
+  berat_badan: number;
+  tinggi_badan: number;
+  lila?: number;
+  lingkar_perut?: number;
+};
+
+export type RemajaQuery = {
+  q?: string;
+  tipe?: TipeKunjungan;
+  page?: number;
+  take?: number;
+};
+
+export type RemajaListResponse = ListResponse<PeriksaRemaja>;
+
+export function remajaUrl(params: RemajaQuery = {}): string {
+  const search = new URLSearchParams();
+  const q = params.q?.trim();
+  if (q) search.set("q", q);
+  if (params.tipe) search.set("tipe", params.tipe);
+  search.set("page", String(params.page ?? 1));
+  search.set("take", String(params.take ?? 10));
+  return `${REMAJA}?${search.toString()}`;
 }
 
 export function wargaCountUrl(kategori: KategoriWarga): string {

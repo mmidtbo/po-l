@@ -72,6 +72,13 @@ const EMPTY_FORM: WargaFormState = {
   pb_lahir: "",
 };
 
+const CHECKUP_ROUTES: Partial<Record<KategoriWarga, string>> = {
+  Balita: "/balita",
+  Anak_Pra_Sekolah: "/prasekolah",
+  Usia_Sekolah___Remaja: "/remaja",
+  Usia_Dewasa: "/dewasa",
+};
+
 function DetailRow({
   label,
   value,
@@ -92,7 +99,7 @@ function WargaDetail({
   onCheckup,
 }: {
   warga: Warga;
-  onCheckup: () => void;
+  onCheckup?: () => void;
 }) {
   return (
     <Card>
@@ -141,12 +148,14 @@ function WargaDetail({
             value={warga.alamat_tinggal || warga.alamat_ktp || "-"}
           />
         </dl>
-        <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
-          <Button onClick={onCheckup}>
-            Catat pemeriksaan
-            <IconArrowRight />
-          </Button>
-        </div>
+        {onCheckup && (
+          <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
+            <Button onClick={onCheckup}>
+              Catat pemeriksaan
+              <IconArrowRight />
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -270,6 +279,7 @@ export function WargaPage() {
   }
 
   const result = search.data;
+  const checkupPath = result ? CHECKUP_ROUTES[result.kategori] : undefined;
 
   return (
     <div className="space-y-6">
@@ -336,7 +346,11 @@ export function WargaPage() {
           {result && (
             <WargaDetail
               warga={result}
-              onCheckup={() => navigate(`/balita?nik=${result.nik}`)}
+              onCheckup={
+                checkupPath
+                  ? () => navigate(`${checkupPath}?nik=${result.nik}`)
+                  : undefined
+              }
             />
           )}
 

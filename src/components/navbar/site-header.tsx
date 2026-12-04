@@ -8,6 +8,9 @@ const PAGE_TITLES: Record<string, string> = {
   "/": "Dashboard",
   "/warga": "Data Warga",
   "/balita": "Pemeriksaan Balita",
+  "/prasekolah": "Pemeriksaan Pra Sekolah",
+  "/remaja": "Pemeriksaan Remaja",
+  "/dewasa": "Pemeriksaan Dewasa",
   "/laporan": "Laporan",
   "/account": "Akun Saya",
 };

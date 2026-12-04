@@ -18,6 +18,7 @@ import {
   IconSchool,
   IconStethoscope,
   IconUser,
+  IconUsers,
   IconUsersGroup,
 } from "@tabler/icons-react";
 
@@ -42,6 +43,11 @@ const data = {
       title: "Pemeriksaan Pra Sekolah",
       url: "/prasekolah",
       icon: IconSchool,
+    },
+    {
+      title: "Pemeriksaan Remaja",
+      url: "/remaja",
+      icon: IconUsers,
     },
     {
       title: "Pemeriksaan Dewasa",
